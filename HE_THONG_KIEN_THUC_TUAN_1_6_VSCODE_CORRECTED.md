@@ -36,8 +36,8 @@ Ba ý xuyên suốt:
 
 | Ký hiệu | Ý nghĩa |
 |---|---|
-| $a\mid b$ | $a$ chia hết $b$, tức tồn tại $k\in\mathbb Z$ sao cho $b=ak$ |
-| $a\nmid b$ | $a$ không chia hết $b$ |
+| $a\mid b$ | $a$ là ước của $b$ (hay $b$ chia hết cho $a$), tức tồn tại $k\in\mathbb Z$ sao cho $b=ak$ |
+| $a\nmid b$ | $a$ không là ước của $b$ (hay $b$ không chia hết cho $a$) |
 | $\gcd(a,b)$ hoặc $(a,b)$ | ước chung lớn nhất của $a,b$ |
 | $a\equiv b\pmod n$ | $n\mid(a-b)$ |
 | $\mathbb Z_n$ | các lớp thặng dư modulo $n$ |
