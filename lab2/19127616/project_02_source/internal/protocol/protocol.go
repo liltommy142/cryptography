@@ -8,10 +8,12 @@ import (
 	"path/filepath"
 	"regexp"
 	"time"
+	"unicode/utf8"
 )
 
 const (
 	MaxFile    = 4 << 20
+	MaxLabel   = 255
 	MaxShare   = 7 * 24 * time.Hour
 	Origin     = "http://127.0.0.1:8080"
 	ShareRoute = "/v1/shares/"
@@ -21,6 +23,10 @@ var usernamePattern = regexp.MustCompile("^[a-z][a-z0-9_-]{2,31}$")
 
 func ValidUser(name string) bool {
 	return usernamePattern.MatchString(name)
+}
+
+func ValidLabel(label string) bool {
+	return label != "" && utf8.ValidString(label) && utf8.RuneCountInString(label) <= MaxLabel
 }
 
 func RandomBytes(n int) []byte {

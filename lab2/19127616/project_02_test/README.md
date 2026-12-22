@@ -1,24 +1,30 @@
 # Kiểm thử Lab 02
 
-Cần Go 1.26 trở lên. Mở terminal tại thư mục này.
+Dùng Go 1.26.12 hoặc mới hơn. Mở terminal tại thư mục `project_02_test`.
 
 ## Windows PowerShell
 
 ```powershell
-go test -v ./...
+go test -count=1 -v ./...
+go vet ./...
 powershell -NoProfile -ExecutionPolicy Bypass -File .\cli_smoke.ps1
 ```
 
-Tham số `-ExecutionPolicy Bypass` áp dụng cho tiến trình PowerShell chạy kiểm thử. Kịch bản biên dịch file `lab02-notes.exe` và thử cả đường dẫn chứa dấu cách. GitHub Actions chạy cùng hai bộ kiểm tra trên Windows Server 2022.
+PowerShell script dùng hai tài khoản thử và một thư mục tạm. Script kiểm tra hồ sơ mặc định dưới `LOCALAPPDATA` tạm, tên tệp Unicode dài hơn 255 byte UTF-8, và luồng tải lên, tải xuống, chia sẻ, thu hồi. Nếu sandbox chặn hard link, chạy bộ kiểm thử trong PowerShell thông thường trên ổ NTFS.
 
 ## macOS và Linux
 
 ```sh
-go test -v ./...
+go test -count=1 -v ./...
 go test -race ./...
+go vet ./...
 sh cli_smoke.sh
 ```
 
-Bộ kiểm thử Go dùng HTTP trên cổng loopback do hệ điều hành cấp, tệp dữ liệu tạm và đồng hồ có thể dịch chuyển để kiểm tra hết hạn mà không phải đợi. Kịch bản shell biên dịch CLI thật, mở server trong thư mục tạm và chạy luồng Alice → Bob. Các tài khoản và tệp mẫu chỉ tồn tại trong lần kiểm thử.
+## Bộ test Go kiểm tra gì?
 
-Các ca hồi quy kiểm tra server từ chối mở đồng thời cùng tệp dữ liệu, ghi chú còn đọc được sau khi mở lại, quyền truy cập hồ sơ khóa trên POSIX và phản hồi HTTP `401` của server khi dùng token đã đăng xuất.
+- Đăng ký và đăng nhập, từ chối thông tin sai, hết hạn phiên, đăng xuất.
+- Tệp tải về khớp tệp gốc. Dữ liệu hoặc khóa sai bị từ chối.
+- URL đúng người nhận, hết hạn hoặc bị thu hồi. Đồng hồ trong test có thể dịch chuyển nên không cần chờ thật.
+- Tệp rỗng, tệp đúng 4 MiB và tệp vượt giới hạn. Dữ liệu còn đọc được sau khi server khởi động lại.
+- Nhiều lượt tải lên đồng thời, từ chối mở trùng tệp dữ liệu và giữ dữ liệu cũ khi ghi lỗi.

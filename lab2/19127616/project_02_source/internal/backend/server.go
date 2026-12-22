@@ -225,8 +225,11 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, user string) {
 	if !readJSON(w, r, maxEnvelope, &note) {
 		return
 	}
-	if note.Owner != user || !protocol.ValidID(note.ID, 16) || len(note.Label) == 0 ||
-		len(note.Label) > 255 || len(note.WrappedKey) != 60 ||
+	if !protocol.ValidLabel(note.Label) {
+		http.Error(w, "invalid file name: expected 1 to 255 Unicode characters", http.StatusBadRequest)
+		return
+	}
+	if note.Owner != user || !protocol.ValidID(note.ID, 16) || len(note.WrappedKey) != 60 ||
 		len(note.Ciphertext) < 28 || len(note.Ciphertext) > protocol.MaxFile+28 {
 		http.Error(w, "invalid note", http.StatusBadRequest)
 		return

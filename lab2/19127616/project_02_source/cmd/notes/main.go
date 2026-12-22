@@ -9,6 +9,8 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -56,7 +58,7 @@ func run(args []string) error {
 	flags := flag.NewFlagSet("notes", flag.ContinueOnError)
 	flags.Usage = func() { fmt.Fprint(flags.Output(), help) }
 	origin := flags.String("server", protocol.Origin, "server origin")
-	profile := flags.String("profile", "client.json", "local profile")
+	profile := flags.String("profile", "", "path to the local key profile")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
@@ -74,6 +76,13 @@ func run(args []string) error {
 	count, known := arity[args[0]]
 	if !known || len(args) != count+1 {
 		return errors.New("unknown command or wrong number of arguments; run notes help")
+	}
+	if *profile == "" {
+		path, err := defaultProfile()
+		if err != nil {
+			return err
+		}
+		*profile = path
 	}
 	c, err := client.New(*origin, *profile)
 	if err != nil {
@@ -132,6 +141,24 @@ func run(args []string) error {
 	default:
 		return errors.New("unknown command")
 	}
+}
+
+func defaultProfile() (string, error) {
+	const filename = "client.json"
+	if runtime.GOOS != "windows" {
+		return filename, nil
+	}
+	local := os.Getenv("LOCALAPPDATA")
+	if !filepath.IsAbs(local) {
+		return "", errors.New("LOCALAPPDATA is unavailable; set -profile to a file in a private directory")
+	}
+	path := filepath.Join(local, "Lab02", filename)
+	if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
+		if _, err := os.Lstat(filename); err == nil {
+			return "", errors.New("found an old client.json; use -profile client.json to keep the existing keys")
+		}
+	}
+	return path, nil
 }
 
 func printResult(value string, err error) error {

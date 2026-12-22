@@ -1,6 +1,6 @@
 module lab2notes/test
 
-go 1.26.0
+go 1.26.12
 
 require lab2notes v0.0.0
 

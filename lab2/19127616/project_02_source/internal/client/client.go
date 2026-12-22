@@ -234,6 +234,10 @@ func (c *Client) Upload(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	label := filepath.Base(path)
+	if !protocol.ValidLabel(label) {
+		return "", fmt.Errorf("file name must have 1 to %d Unicode characters", protocol.MaxLabel)
+	}
 	fileInfo, err := os.Stat(path)
 	if err != nil {
 		return "", err
@@ -261,7 +265,7 @@ func (c *Client) Upload(path string) (string, error) {
 	if len(plaintext) > protocol.MaxFile {
 		return "", errors.New("file exceeds 4 MiB")
 	}
-	info := protocol.NoteInfo{ID: protocol.ID(16), Owner: p.Username, Label: filepath.Base(path)}
+	info := protocol.NoteInfo{ID: protocol.ID(16), Owner: p.Username, Label: label}
 	note, err := crypt.SealNote(p.Vault, info, plaintext)
 	if err != nil {
 		return "", err
