@@ -1,8 +1,79 @@
 # Lab 02 — Ứng dụng chia sẻ ghi chú
 
-Ứng dụng chạy bằng dòng lệnh. Bạn có thể chạy server và thử hai tài khoản ngay trên cùng một máy macOS hoặc Linux. Mỗi ghi chú là một tệp bất kỳ, tối đa 4 MiB.
+Ứng dụng chạy bằng dòng lệnh trên Windows, macOS và Linux. Bạn có thể chạy server và thử hai tài khoản trên cùng một máy. Mỗi ghi chú là một tệp bất kỳ, tối đa 4 MiB.
 
-## 1. Cài Go
+Chọn hướng dẫn cho [Windows PowerShell](#windows-powershell) hoặc [macOS và Linux](#macos-và-linux).
+
+## Windows PowerShell
+
+Cài **Go 1.26 trở lên** rồi mở một cửa sổ PowerShell mới. Mở thư mục `project_02_source` chứa file `go.mod` trong cửa sổ đó. [Hướng dẫn cài Go chính thức](https://go.dev/doc/install)
+
+```powershell
+go version
+go build -o lab02-notes.exe ./cmd/notes
+.\lab02-notes.exe help
+```
+
+Lệnh build tạo `lab02-notes.exe` ngay trong thư mục hiện tại. Lần đầu biên dịch cần mạng để tải thư viện.
+
+### Bật server trên Windows
+
+Trong cửa sổ PowerShell thứ nhất, lưu dữ liệu vào thư mục của tài khoản Windows:
+
+```powershell
+$dataDir = Join-Path $env:LOCALAPPDATA 'Lab02'
+New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
+.\lab02-notes.exe serve -db (Join-Path $dataDir 'server.json')
+```
+
+Khi thấy `Listening at http://127.0.0.1:8080`, giữ cửa sổ đó mở. Muốn tắt server, nhấn `Ctrl+C` trong cửa sổ này.
+
+### Thử Alice và Bob trên Windows
+
+Mở cửa sổ PowerShell thứ hai, cũng tại `project_02_source`. Hai hàm bên dưới gọi cùng chương trình với hai hồ sơ khóa khác nhau. Các bước demo dùng hồ sơ trong `%LOCALAPPDATA%\Lab02`.
+
+```powershell
+$dataDir = Join-Path $env:LOCALAPPDATA 'Lab02'
+function alice { & .\lab02-notes.exe -profile (Join-Path $dataDir 'alice.json') @args }
+function bob { & .\lab02-notes.exe -profile (Join-Path $dataDir 'bob.json') @args }
+
+alice register alice
+bob register bob
+alice login alice
+bob login bob
+```
+
+Dùng mật khẩu dài ít nhất 12 byte, nhập khi PowerShell hiện lời nhắc. Nếu đã tạo tài khoản từ lần trước thì chạy hai lệnh `login`.
+
+```powershell
+$demoDir = Join-Path ([IO.Path]::GetTempPath()) ('Lab02-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $demoDir | Out-Null
+$inputFile = Join-Path $demoDir 'ghi-chu.txt'
+$receivedFile = Join-Path $demoDir 'ban-cua-bob.txt'
+Set-Content -LiteralPath $inputFile -Value 'Noi dung ghi chu' -Encoding ascii
+
+$noteId = alice upload $inputFile
+alice list
+$bobKey = bob key
+$aliceKey = alice key
+$link = alice share $noteId bob $bobKey 15m
+
+bob receive $link alice $aliceKey $receivedFile
+(Get-FileHash -LiteralPath $inputFile).Hash -eq (Get-FileHash -LiteralPath $receivedFile).Hash
+```
+
+Kết quả `True` cho biết tệp Bob nhận được khớp với tệp gốc. Muốn thu hồi URL và dọn ghi chú trên server, chạy:
+
+```powershell
+alice revoke (($link -split '/')[-1])
+alice delete $noteId
+alice logout
+bob logout
+```
+
+## macOS và Linux
+
+### 1. Cài Go
 
 Cài **Go 1.26 trở lên**, rồi mở một cửa sổ Terminal mới và kiểm tra bằng lệnh sau. [Hướng dẫn cài Go chính thức](https://go.dev/doc/install)
 
@@ -10,7 +81,7 @@ Cài **Go 1.26 trở lên**, rồi mở một cửa sổ Terminal mới và ki�
 go version
 ```
 
-## 2. Tạo chương trình `lab02-notes`
+### 2. Tạo chương trình `lab02-notes`
 
 Mở Terminal tại thư mục **`project_02_source`**, cùng chỗ với file `go.mod` và README này. Chạy hai lệnh sau. Lần đầu biên dịch cần mạng để Go tải các thư viện.
 
@@ -21,7 +92,7 @@ go build -o lab02-notes ./cmd/notes
 
 Lệnh `go build` tạo file chạy tên `lab02-notes` ngay trong thư mục hiện tại. Khi đứng trong thư mục này, dùng `./lab02-notes`. Nếu muốn gõ `lab02-notes` từ thư mục khác, xem phần [Cài lệnh vào tài khoản của bạn](#cài-lệnh-vào-tài-khoản-của-bạn) ở cuối README.
 
-## 3. Bật server
+### 3. Bật server
 
 Chạy lệnh sau trong cửa sổ Terminal thứ nhất, vẫn tại `project_02_source`.
 
@@ -33,7 +104,7 @@ Khi thấy dòng `Listening at http://127.0.0.1:8080`, giữ cửa sổ đó m�
 
 Nếu cổng 8080 đang được dùng, thêm `-listen 127.0.0.1:8081` vào lệnh `serve`. Khi đó, thêm `-server http://127.0.0.1:8081` trước `-profile` trong hai dòng định nghĩa `alice` và `bob` bên dưới. Dùng hồ sơ riêng cho địa chỉ mới vì mỗi hồ sơ được gắn với địa chỉ server lúc tạo.
 
-## 4. Thử với Alice và Bob
+### 4. Thử với Alice và Bob
 
 Mở Terminal thứ hai tại cùng thư mục `project_02_source`. Hai hàm dưới đây giúp gọi client với hai hồ sơ riêng. Chạy các bước demo trong cùng cửa sổ này để giữ các biến `NOTE_ID` và `LINK`.
 
@@ -49,7 +120,7 @@ bob login bob
 
 Mỗi lệnh trên hỏi mật khẩu và ẩn ký tự khi nhập. Dùng mật khẩu dài ít nhất 12 byte. Khi thử lại với cùng cơ sở dữ liệu, chạy hai lệnh `login` với mật khẩu đã đăng ký và dùng lại các file hồ sơ cũ.
 
-### Tải lên và chia sẻ
+#### Tải lên và chia sẻ
 
 Các lệnh dưới đây lưu tệp mẫu và tệp tải về trong một thư mục tạm mới.
 
@@ -73,7 +144,7 @@ Nếu hai tệp giống nhau, `cmp` kết thúc mà không in gì. Dùng `printf
 
 Trong demo, hai khóa công khai được lấy ngay trong cùng cửa sổ. Khi dùng hai terminal riêng, Bob gửi khóa công khai cho Alice qua một kênh đã xác minh danh tính. Alice gửi URL và khóa công khai của mình cho Bob qua kênh đó. Bob mở URL bằng lệnh `receive` sau khi đăng nhập đúng tài khoản.
 
-### Thu hồi liên kết và xóa ghi chú
+#### Thu hồi liên kết và xóa ghi chú
 
 ```sh
 alice list

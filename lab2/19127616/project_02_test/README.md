@@ -1,6 +1,17 @@
 # Kiểm thử Lab 02
 
-Cần Go 1.26 trở lên. Chạy từ thư mục này trên macOS hoặc Linux:
+Cần Go 1.26 trở lên. Mở terminal tại thư mục này.
+
+## Windows PowerShell
+
+```powershell
+go test -v ./...
+powershell -NoProfile -ExecutionPolicy Bypass -File .\cli_smoke.ps1
+```
+
+Tham số `-ExecutionPolicy Bypass` áp dụng cho tiến trình PowerShell chạy kiểm thử. Kịch bản biên dịch file `lab02-notes.exe` và thử cả đường dẫn chứa dấu cách. GitHub Actions chạy cùng hai bộ kiểm tra trên Windows Server 2022.
+
+## macOS và Linux
 
 ```sh
 go test -v ./...

@@ -1,0 +1,40 @@
+name: Lab 2 Windows
+
+on:
+  push:
+    paths:
+      - 'lab2/19127616/project_02_source/**'
+      - 'lab2/19127616/project_02_test/**'
+      - '.github/workflows/lab2-windows.yml'
+  pull_request:
+    paths:
+      - 'lab2/19127616/project_02_source/**'
+      - 'lab2/19127616/project_02_test/**'
+      - '.github/workflows/lab2-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+        working-directory: lab2/19127616/project_02_test
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: lab2/19127616/project_02_source/go.mod
+          cache-dependency-path: |
+            lab2/19127616/project_02_source/go.sum
+            lab2/19127616/project_02_test/go.sum
+      - name: Test Go packages on Windows
+        run: go test -count=1 -v ./...
+      - name: Run the CLI smoke test in Windows PowerShell
+        run: .\cli_smoke.ps1
